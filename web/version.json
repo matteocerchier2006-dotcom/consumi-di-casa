@@ -1,0 +1,15 @@
+{
+ "version": "1.1.0",
+ "notes": "Prima versione con aggiornamenti automatici",
+ "files": [
+  "index.html",
+  "app.js",
+  "excel.js"
+ ],
+ "sha256": {
+  "index.html": "3fc406a2f630ea9903365ba9fd1012743a7f2a6835949951b8ac7519634c0644",
+  "app.js": "7c26e003665ea06a6f551cc68345fef52cd3bdceea8be4cf785d17cec32cd43e",
+  "excel.js": "3594a4a20bc642e676430b3012eadfbf83f4cc2ea6c7f12f7a7ec4a182247a3e"
+ },
+ "minShell": "1.1.0"
+}

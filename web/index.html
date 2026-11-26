@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consumi di casa</title>
+<style>
+/* VOICE: semplice, grande, rassicurante: pensata per chi non usa spesso il computer
+   IDEA: il quadro di un contatore: un dato alla volta, cifre grandi
+   PICTURE: il riquadro "Scrivi il dato" in alto, poi il grafico nel colore del servizio
+   COLOUR and TYPE: fondo chiaro, luce giallo, gas blu, acqua verde acqua; font di sistema del Mac, testo 18px
+   LAYOUT: servizi, inserimento + riepilogo, grafico, storico + salvataggi */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f1,#0f1311);--card:light-dark(#fff,#181d1a);--ink:light-dark(#141a17,#eef2ef);--mute:light-dark(#545e59,#a3aea7);--line:light-dark(#d9ded7,#2c332f);--good:light-dark(#18733a,#6fdd8b);--bad:light-dark(#b42318,#ff8a7a)}
+body[data-u=luce]{--c:#e0a300;--on:#1b1605;--soft:light-dark(#fff2c4,#352a08)}
+body[data-u=gas]{--c:#2563eb;--on:#fff;--soft:light-dark(#e2ebff,#14213f)}
+body[data-u=acqua]{--c:#0b8a86;--on:#fff;--soft:light-dark(#d8f3f1,#0c2c2b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:24px max(3vw,14px) 60px}
+button{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0;letter-spacing:-.01em}
+.today{color:var(--mute);margin:4px 0 0}
+.saved{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--good);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.saved.err{color:var(--bad)}
+h2{font-size:22px;line-height:1.2;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.svc{all:unset;cursor:pointer;box-sizing:border-box;display:flex;gap:14px;align-items:center;padding:14px 18px;border-radius:16px;background:var(--card);border:2px solid var(--line);min-height:76px}
+.svc svg{width:38px;height:38px;flex:none}
+.svc b{display:block;font-size:21px;line-height:1.1}.svc small{color:var(--mute);font-size:15px}
+.svc[aria-pressed=true]{background:var(--c);color:var(--on);border-color:var(--c)}.svc[aria-pressed=true] small{color:inherit;opacity:.85}
+.svc:focus-visible,button:focus-visible,input:focus-visible,.opt:focus-within{outline:3px solid var(--c);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.entry{border:3px solid var(--c)}
+.q{font-weight:600;margin:0 0 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.opt{position:relative;display:block;cursor:pointer;border:2px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.3}
+.opt input{position:absolute;opacity:0}
+.opt b{display:block}.opt span{font-size:15px;color:var(--mute)}
+.opt:has(input:checked){border-color:var(--c);background:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:12px;margin-bottom:12px}
+label.l{display:block;font-size:16px;color:var(--mute);margin-bottom:4px}
+input{width:100%;font:inherit;min-height:52px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.numbox{position:relative}.numbox input{font-size:28px;font-weight:600;padding-right:70px;font-variant-numeric:tabular-nums}
+.numbox i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:18px}
+.big{all:unset;cursor:pointer;box-sizing:border-box;width:100%;min-height:60px;text-align:center;border-radius:14px;background:var(--c);color:var(--on);font-weight:700;font-size:21px}
+.big:active{transform:translateY(1px)}
+.msg{min-height:28px;margin-top:10px;font-weight:500}
+.ok{color:var(--good)}.no{color:var(--bad)}
+.hint{font-size:15px;color:var(--mute);margin:8px 0 0}
+.stats{display:grid;gap:16px;align-content:start}
+.stat{border-left:5px solid var(--c);padding:2px 0 2px 14px}
+.stat span{display:block;color:var(--mute);font-size:16px}
+.stat strong{font-size:clamp(30px,3.6vw,40px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat em{display:block;font-style:normal;font-size:15px;color:var(--mute)}
+.chead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:8px}.chead h2{margin:0}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;min-height:44px;padding:0 14px;font-size:16px;display:grid;place-items:center}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--soft);font-weight:600}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.readout{min-height:28px;color:var(--mute);margin-top:6px}
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:15px;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.list{max-height:460px;overflow:auto}
+.small{all:unset;cursor:pointer;min-height:40px;padding:0 12px;border-radius:10px;color:var(--mute);font-size:15px;display:inline-grid;place-items:center}
+.small:hover{background:var(--soft);color:var(--ink)}.small.ask{background:light-dark(#fde2df,#4a1d18);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btn{all:unset;cursor:pointer;box-sizing:border-box;min-height:52px;padding:0 18px;border-radius:12px;border:2px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-weight:500;background:var(--card)}
+.btn:hover{border-color:var(--c)}
+.btn.main{background:var(--c);border-color:var(--c);color:var(--on);font-weight:600}
+.where{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:16px;overflow-wrap:anywhere}
+.copies{margin-top:10px}.copies li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}
+.copies ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.empty{color:var(--mute);padding:12px 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px #0004}
+.toast:empty{display:none}.toast button{all:unset;cursor:pointer;text-decoration:underline;font-weight:600}
+@media(max-width:900px){.top,.bottom{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.services{grid-template-columns:minmax(0,1fr)}.opts,.row,.prices,.stats{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px}}
+</style></head>
+<body data-u="luce">
+<div class="wrap">
+<header><div><h1>Consumi di casa</h1><p class="today" id="today"></p></div><div class="saved" id="saved" aria-live="polite">Caricamento…</div></header>
+
+<nav class="services" id="services" aria-label="Scegli il servizio"></nav>
+
+<section class="top">
+<form class="card entry" id="form" autocomplete="off">
+<h2 id="ftitle">Scrivi il dato della luce</h2>
+<p class="q">Cosa vuoi scrivere?</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="mode" value="r" checked><b>Il numero del contatore</b><span>quello che leggi sul contatore</span></label>
+<label class="opt"><input type="radio" name="mode" value="c"><b>Quanto ho consumato</b><span>in un giorno, es. dall'app Enel</span></label>
+</div>
+<div class="row">
+<div><label class="l" for="fv" id="fl">Numero del contatore</label><div class="numbox"><input type="text" id="fv" inputmode="decimal" placeholder="0" required><i id="fu">kWh</i></div></div>
+<div><label class="l" for="fd">Giorno</label><input type="date" id="fd" required></div>
+</div>
+<div class="row" style="grid-template-columns:minmax(0,1fr)"><div><label class="l" for="fn">Nota (se vuoi)</label><input type="text" id="fn" maxlength="80"></div></div>
+<button class="big" type="submit">Salva</button>
+<div class="msg" id="msg" aria-live="polite"></div>
+<p class="hint" id="mh"></p>
+</form>
+<div class="card stats" id="stats"></div>
+</section>
+
+<section class="card">
+<div class="chead"><h2 id="ctitle">Consumo di ogni giorno</h2>
+<div class="ctrls"><div class="seg" id="seg" aria-label="Periodo"><button type="button" data-v="7">7 giorni</button><button type="button" data-v="30">30 giorni</button><button type="button" data-v="12">12 mesi</button></div>
+<div class="seg" id="kind" aria-label="Tipo di grafico"><button type="button" data-k="bar">Barre</button><button type="button" data-k="line">Linea</button></div></div></div>
+<div class="fig"><svg id="chart" role="img" aria-label="Grafico dei consumi"></svg></div>
+<div class="readout" id="readout"></div>
+</section>
+
+<section class="bottom">
+<div class="card"><h2>Dati scritti</h2><div class="list" id="list"></div></div>
+<div class="card"><h2>Salvataggi</h2>
+<p style="margin:0 0 8px">L'app <b>salva da sola</b> ogni volta che scrivi un dato e anche quando la chiudi. Ogni giorno fa una <b>copia di sicurezza</b>: le copie vecchie restano tutte.</p>
+<div class="where" id="where"></div>
+<div class="btns"><button class="btn main" type="button" id="xl">Apri in Excel</button><button class="btn" type="button" id="fold">Apri la cartella</button></div>
+<details id="cp"><summary>Copie di sicurezza (<span id="ncp">0</span>)</summary><p class="hint">Se qualcosa è andato storto, scegli una copia e premi «Ripristina». I dati di adesso vengono comunque conservati in una copia.</p><div class="copies"><ul id="copies"></ul></div></details>
+<p class="hint" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center">Versione <b id="ver">–</b><button class="small" type="button" id="upd" style="border:1px solid var(--line)">Cerca aggiornamenti</button><span id="umsg"></span></p>
+<details><summary>Carica i dati dalla vecchia app</summary><p class="hint">Se avevi usato il file «Consumi di casa.html», premi qui e scegli la copia salvata (file .html o .json).</p><button class="btn" type="button" id="imp">Scegli il file…</button><div class="msg" id="imsg"></div></details>
+</div>
+</section>
+
+<details class="card" style="margin-top:18px"><summary>Prezzi per calcolare la spesa</summary>
+<p class="hint" style="margin-top:0">Scrivi il costo medio per unità che trovi in bolletta (tutto compreso).</p>
+<div class="prices"><div><label class="l" for="p-luce">Luce, € per kWh</label><input id="p-luce" type="text" inputmode="decimal"></div>
+<div><label class="l" for="p-gas">Gas, € per Smc</label><input id="p-gas" type="text" inputmode="decimal"></div>
+<div><label class="l" for="p-acqua">Acqua, € per m³</label><input id="p-acqua" type="text" inputmode="decimal"></div></div>
+</details>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
