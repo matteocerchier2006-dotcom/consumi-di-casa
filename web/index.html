@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Consumi di casa</title>
+<title>Consumi della luce</title>
 <style>
 /* VOICE: semplice, grande, rassicurante, per chi usa poco il computer
    IDEA: il quadro di un contatore e un calendario da cucina: un dato alla volta, ogni giorno nella sua casella
@@ -119,13 +119,12 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;f
 </style></head>
 <body data-u="luce" data-theme="chiaro" data-size="normale">
 <div class="wrap">
-<header><div><h1>Consumi di casa</h1><p class="today" id="today"></p></div>
+<header><div><h1><svg viewBox="0 0 40 40" aria-hidden="true" style="width:.9em;height:.9em;vertical-align:-.08em;color:#e0a300"><path d="M20 4a11 11 0 0 0-6.5 19.9c1.3 1 2 2.3 2 3.6V29h9v-1.5c0-1.3.7-2.6 2-3.6A11 11 0 0 0 20 4z" fill="currentColor"/><rect x="15" y="31" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="16.5" y="35" width="7" height="3" rx="1.5" fill="currentColor"/></svg> Consumi della luce</h1><p class="today" id="today"></p></div>
 <div class="hright"><div class="saved" id="saved" aria-live="polite">Caricamento…</div><button class="btn" type="button" id="golook">Colori e testo</button></div></header>
 
-<nav class="services" id="services" aria-label="Scegli il servizio"></nav>
 
 <form class="card entry" id="form" autocomplete="off">
-<h2 id="ftitle">Scrivi il dato della luce</h2>
+<h2 id="ftitle">Scrivi il dato di oggi</h2>
 <div class="etop">
 <div><p class="q">1. Cosa hai letto?</p>
 <div class="opts">
@@ -180,9 +179,7 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;f
 <div class="tabs" id="sizes" style="width:max-content;max-width:100%"><button type="button" data-s="normale">Normale</button><button type="button" data-s="grande">Grande</button><button type="button" data-s="enorme">Molto grande</button></div>
 <details style="margin-top:14px"><summary>Prezzi per calcolare la spesa</summary>
 <p class="hint" style="margin-top:0">Scrivi il costo medio per unità che trovi in bolletta (tutto compreso).</p>
-<div class="prices"><div><label class="l" for="p-luce">Luce, € per kWh</label><input id="p-luce" type="text" inputmode="decimal"></div>
-<div><label class="l" for="p-gas">Gas, € per Smc</label><input id="p-gas" type="text" inputmode="decimal"></div>
-<div><label class="l" for="p-acqua">Acqua, € per m³</label><input id="p-acqua" type="text" inputmode="decimal"></div></div>
+<div style="max-width:320px"><label class="l" for="p-luce">Prezzo della luce, € per kWh</label><input id="p-luce" type="text" inputmode="decimal"></div>
 </details>
 </section>
 </div>

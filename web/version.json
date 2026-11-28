@@ -1,15 +1,15 @@
 {
- "version": "1.2.0",
- "notes": "vista del mese giorno per giorno con calendario, colori e grandezza del testo a scelta, grafici nel file Excel",
+ "version": "1.3.0",
+ "notes": "solo la luce, e nel file Excel anche i grafici a linea",
  "files": [
   "index.html",
   "app.js",
   "excel.js"
  ],
  "sha256": {
-  "index.html": "6056da921f6ce39faeb96d2d080f68d6212d8f50ef7675207c333951b16beb2a",
-  "app.js": "aeba6c6c4686ff668cf489a2844e7598565db4cc22951b5ec1d2e03af1e89698",
-  "excel.js": "cb82b872a4e55111ac0b7e424c6299d98faef8a51da9ccc9ded4fb59c981a2ef"
+  "index.html": "185f378d5385115316f2e955da46880d8b65e97c2c50bb9f1045002d43b00d44",
+  "app.js": "087dec83736793532f017a9a8c935262d7dea7804ddb3e4daf0d5b0970113056",
+  "excel.js": "1caa379bf6bf988699eb5ef80cd622cf9463af614acdce5b324c562492aa3b24"
  },
  "minShell": "1.1.0"
 }

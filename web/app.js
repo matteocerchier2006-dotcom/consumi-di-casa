@@ -1,9 +1,5 @@
 {
-const U={luce:{n:'Luce',u:'kWh',dl:'della luce'},gas:{n:'Gas',u:'Smc',dl:'del gas'},acqua:{n:'Acqua',u:'m³',dl:"dell'acqua"}};
-const ICON={
-luce:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4a11 11 0 0 0-6.5 19.9c1.3 1 2 2.3 2 3.6V29h9v-1.5c0-1.3.7-2.6 2-3.6A11 11 0 0 0 20 4z" fill="currentColor"/><rect x="15" y="31" width="10" height="3" rx="1.5" fill="currentColor"/><rect x="16.5" y="35" width="7" height="3" rx="1.5" fill="currentColor"/></svg>',
-gas:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3c2 6 9 10 9 19a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 2 4 3 4 0-5 0-8 2-12z" fill="currentColor"/><path d="M20 22c1.5 2.5 4 3.5 4 7a4 4 0 0 1-8 0c0-2.5 2.5-4 4-7z" fill="#fff" opacity=".45"/></svg>',
-acqua:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C15 11 9 17 9 25a11 11 0 0 0 22 0c0-8-6-14-11-22z" fill="currentColor"/><path d="M15 25a5 5 0 0 0 5 5" stroke="#fff" stroke-width="2.5" fill="none" opacity=".5" stroke-linecap="round"/></svg>'};
+const U={luce:{n:'Luce',u:'kWh',dl:'della luce'}};
 const $=id=>document.getElementById(id);
 const DAY=864e5,toN=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/DAY,toS=n=>new Date(n*DAY).toISOString().slice(0,10);
 const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY;
@@ -31,7 +27,7 @@ function sum(m,a,b){let s=0,c=0;for(let n=a;n<=b;n++)if(m.has(n)){s+=m.get(n);c+
 
 function look(){document.body.dataset.theme=ui().theme||'chiaro';document.body.dataset.size=ui().size||'normale';
 for(const b of $('themes').children)b.setAttribute('aria-pressed',b.dataset.t==document.body.dataset.theme);for(const b of $('sizes').children)b.setAttribute('aria-pressed',b.dataset.s==document.body.dataset.size)}
-function services(){$('services').innerHTML=Object.keys(U).map(u=>{const m=daily(u),k=[...m.keys()],l=k.length?Math.max(...k):null;return`<button class="svc" type="button" data-u="${u}" aria-pressed="${u==cur}">${ICON[u]}<div><b>${U[u].n}</b><small>${l!=null?'ultimo giorno: '+fmt(m.get(l),u=='acqua'?2:1)+' '+U[u].u:D.r[u].length?D.r[u].length+' dati scritti':'nessun dato'}</small></div></button>`}).join('')}
+function services(){return;$('services').innerHTML=Object.keys(U).map(u=>{const m=daily(u),k=[...m.keys()],l=k.length?Math.max(...k):null;return`<button class="svc" type="button" data-u="${u}" aria-pressed="${u==cur}">${ICON[u]}<div><b>${U[u].n}</b><small>${l!=null?'ultimo giorno: '+fmt(m.get(l),u=='acqua'?2:1)+' '+U[u].u:D.r[u].length?D.r[u].length+' dati scritti':'nessun dato'}</small></div></button>`}).join('')}
 function stats(){const u=U[cur].u,m=daily(cur),keys=[...m.keys()],last=keys.length?Math.max(...keys):null,pr=D.prices[cur]||0;
 if(last==null){$('stats').innerHTML=`<p class="empty" style="grid-column:1/-1;margin:0">Qui vedrai quanto consumi e quanto spendi. Scrivi il primo dato qui sopra: se è il numero del contatore, i consumi compaiono dal giorno dopo.</p>`;return}
 const w=sum(m,last-6,last),p=sum(m,last-13,last-7),av=w.c?w.s/w.c:0,pav=p.c?p.s/p.c:null,ch=pav?(av-pav)/pav*100:null;
@@ -78,7 +74,7 @@ if(info.error||info.excelErr){b.className='saved err';b.textContent='⚠ '+(info
 b.className='saved';b.textContent=info.savedAt?'✔ Tutto salvato alle '+hm(info.savedAt):'✔ Pronta';
 $('where').innerHTML=`I dati sono nella cartella:<br><b>${esc(info.folder||'')}</b><br>Dentro trovi anche il file <b>Consumi di casa.xlsx</b> con tabelle e grafici, aggiornato da solo.`}
 function dayChips(){const v=$('fd').value;for(const b of document.querySelectorAll('.days .chip'))b.setAttribute('aria-pressed',v==toS(TODAY-+b.dataset.day))}
-function formText(){const m=mode();$('ftitle').textContent='Scrivi il dato '+U[cur].dl;$('fu').textContent=U[cur].u;$('fl').textContent=m=='r'?'Scrivi il numero del contatore':'Scrivi quanto hai consumato';
+function formText(){const m=mode();$('fu').textContent=U[cur].u;$('fl').textContent=m=='r'?'Scrivi il numero del contatore':'Scrivi quanto hai consumato';
 $('mh').textContent=m=='r'?'Scrivi tutto il numero che vedi sul contatore. Dal secondo giorno l\'app calcola da sola quanto hai consumato. Per i decimali usa la virgola.':'Scrivi quanto hai consumato in quel giorno: compare subito nel grafico. Per i decimali usa la virgola.';dayChips()}
 function render(){document.body.dataset.u=cur;look();services();formText();stats();chartCard();list();savedBadge()}
 function toast(html,ms=6000){$('toast').innerHTML=html;clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>$('toast').innerHTML='',ms)}
@@ -93,7 +89,6 @@ const applyPrefs=()=>{view=['w','m','y'].includes(ui().view)?ui().view:'m';kind=
 
 $('today').textContent='Oggi è '+ddl(TODAY)+' '+new Date().getFullYear();
 $('fd').value=toS(TODAY);
-$('services').addEventListener('click',e=>{const b=e.target.closest('.svc');if(!b)return;cur=b.dataset.u;sel=-1;$('msg').textContent='';render();$('fv').focus()});
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;sel=-1;chartCard();savePrefs()});
 $('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;chartCard();savePrefs()});
 function move(k){const a=ud(anc);if(view=='w')anc+=7*k;else if(view=='m'){const y=a.getUTCFullYear(),m=a.getUTCMonth()+k;anc=Date.UTC(y,m,1)/DAY}else anc=Date.UTC(a.getUTCFullYear()+k,0,1)/DAY;if(anc>TODAY)anc=TODAY;sel=-1;chartCard()}
